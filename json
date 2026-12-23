@@ -1,0 +1,10 @@
+{
+  "name": "Regular Saúde — Glória",
+  "short_name": "Regular Saúde",
+  "description": "Fluxo de Acolhimento, Regulação Clínica e Telemedicina",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f4c81",
+  "lang": "pt-BR"
+}
