@@ -1,575 +1,141 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Regular Saúde — Glória</title>
-  <meta name="theme-color" content="#0f4c81" />
-  <link rel="manifest" href="manifest.json" />
-  <style>
-    :root {
-      --primary: #0f4c81;
-      --primary-light: #1e6fb8;
-      --accent: #00a896;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --ok: #16a34a;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff; padding: 1rem 1.5rem;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
-      box-shadow: 0 2px 8px rgba(0,0,0,.1);
-    }
-    header h1 { font-size: 1.35rem; display: flex; align-items: center; gap: .5rem; }
-    header p { font-size: .85rem; opacity: .9; }
-    .container { max-width: 1120px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
-    .tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
-    .tab-btn {
-      padding: .65rem 1.15rem; border: 1px solid var(--border); background: var(--card);
-      border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--muted); transition: .2s;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 1rem; margin-bottom: 1.25rem;
-    }
-    .stat-card {
-      background: var(--card); padding: 1rem; border-radius: 10px;
-      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.04);
-    }
-    .stat-card span { font-size: .8rem; color: var(--muted); }
-    .stat-card strong { display: block; font-size: 1.6rem; color: var(--primary); margin-top: .2rem; }
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; align-items: center;
-      background: var(--card); padding: .9rem; border-radius: 10px; border: 1px solid var(--border);
-    }
-    .toolbar input, .toolbar select {
-      padding: .55rem .75rem; border: 1px solid var(--border); border-radius: 6px; font-size: .9rem;
-    }
-    .toolbar input { flex: 1; min-width: 200px; }
-    .btn {
-      padding: .55rem 1rem; border: none; border-radius: 6px; cursor: pointer;
-      font-weight: 600; font-size: .9rem; transition: .2s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn:hover { opacity: .9; }
-    .grid-list { display: grid; gap: .9rem; }
-    .patient-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 1rem 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.04);
-    }
-    .patient-info h3 { font-size: 1.05rem; margin-bottom: .2rem; }
-    .patient-meta { font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .8rem; }
-    .badge {
-      display: inline-block; padding: .2rem .55rem; border-radius: 999px;
-      font-size: .75rem; font-weight: 700; text-transform: uppercase;
-    }
-    .prio-alta { background: #fee2e2; color: #991b1b; }
-    .prio-media { background: #fef3c7; color: #92400e; }
-    .prio-baixa { background: #dcfce7; color: #166534; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-    .wizard-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.5rem; box-shadow: 0 2px 6px rgba(0,0,0,.05);
-    }
-    .steps-bar {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; margin-bottom: 1.5rem;
-    }
-    .step-pill {
-      padding: .5rem; text-align: center; font-size: .75rem; font-weight: 600;
-      border-radius: 6px; background: #e2e8f0; color: var(--muted); cursor: pointer;
-    }
-    .step-pill.active { background: var(--primary); color: #fff; }
-    .step-pill.done { background: var(--accent); color: #fff; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-    .field { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .75rem; }
-    .field label { font-size: .85rem; font-weight: 600; color: var(--text); }
-    .field input, .field select, .field textarea {
-      padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 6px; font-size: .95rem;
-    }
-    .field textarea { min-height: 85px; resize: vertical; }
-    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
-    .chip {
-      padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--border);
-      background: #f8fafc; font-size: .8rem; cursor: pointer;
-    }
-    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .wizard-footer {
-      display: flex; justify-content: space-between; margin-top: 1.25rem;
-      padding-top: 1rem; border-top: 1px solid var(--border);
-    }
-    .hidden { display: none !important; }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex;
-      justify-content: center; align-items: center; padding: 1rem; z-index: 1000;
-    }
-    .modal {
-      background: #fff; max-width: 720px; width: 100%; max-height: 90vh;
-      overflow-y: auto; border-radius: 12px; padding: 1.5rem;
-    }
-    .summary-section { margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
-    .summary-section h4 { color: var(--primary); margin-bottom: .35rem; font-size: .95rem; }
-    @media print {
-      header, .tabs, .toolbar, .wizard-box, .no-print { display: none !important; }
-      .modal-bg { position: static; background: none; padding: 0; }
-      .modal { max-height: none; box-shadow: none; padding: 0; }
-    }
-    @media (max-width: 640px) {
-      .steps-bar { grid-template-columns: repeat(3, 1fr); }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regular Saúde — Glória</title>
+<meta name="theme-color" content="#0b6e75">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f9;--card:#fff;--tx:#0b1b33;--mu:#5b6b82;--in:#f3f6fb;--a:#0b6e75;--b:#00bfa6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#070d18;--card:#111b2e;--tx:#eaf1fb;--mu:#93a4bd;--in:#1a2740}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#070d18;--card:#111b2e;--tx:#eaf1fb;--mu:#93a4bd;--in:#1a2740}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Figtree',system-ui,sans-serif}
+body{background:var(--bg);color:var(--tx);line-height:1.5}
+header{max-width:720px;margin:auto;padding:2rem 1.4rem 3.5rem;color:#fff;background:radial-gradient(circle at 90% 0,#3ff0c8 0,transparent 45%),linear-gradient(135deg,#0547c9,#0b6e75 55%,#00bfa6);border-radius:0 0 32px 32px}
+header small{font-weight:600;opacity:.85}header h1{font-size:2rem;font-weight:800;line-height:1.15;margin:.4rem 0}
+main{max-width:720px;margin:-2rem auto 0;padding:0 1rem 7rem}
+nav{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(94%,460px);display:flex;gap:.3rem;padding:.4rem;background:var(--card);border-radius:24px;box-shadow:0 12px 40px #0004}
+button,.btn{border:0;border-radius:16px;padding:.85rem;font-weight:800;cursor:pointer;background:var(--in);color:var(--tx);text-decoration:none;text-align:center}
+nav button{flex:1;background:none;color:var(--mu);font-size:.8rem}
+.on,.pri,.zap,nav .on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}.zap{width:100%;font-size:1rem}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem}.row:has(.zap){grid-template-columns:1fr;margin:1rem 0 0}
+.btn{background:var(--card);box-shadow:0 8px 24px #0b1b3318;font-size:.8rem;padding:.9rem .2rem}.btn b{display:block;font-size:1.5rem}
+.box,details{background:var(--card);border-radius:24px;padding:1.3rem;margin-bottom:1rem;box-shadow:0 8px 30px #0b1b3312}
+summary,h3{font-weight:800;font-size:1.1rem;cursor:pointer}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--mu);margin-top:.9rem}
+input,textarea,select{width:100%;padding:.85rem 1rem;margin-top:.3rem;border:2px solid transparent;border-radius:14px;background:var(--in);color:var(--tx);font-size:1rem}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--a)}
+input[type=checkbox]{width:18px;height:18px;margin:0 .6rem 0 0;vertical-align:middle;accent-color:var(--a)}
+#sinais{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}#sinais label{margin:0;background:var(--in);border-radius:99px;padding:.5rem .9rem}#sinais label:has(:checked){background:#dc2626;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin-bottom:.8rem}.stats .box{margin:0}.stats b{display:block;font-size:2.4rem;color:var(--a)}
+.tag{float:right;font-size:.7rem;font-weight:800;padding:.25rem .7rem;border-radius:99px;color:#fff;background:#16a34a}.Alta .tag{background:#dc2626}.Média .tag{background:#d97706}
+.box p{margin:.6rem 0}small{color:var(--mu)}header small{color:#fff}
+.alerta{background:#dc2626;color:#fff;padding:1rem;border-radius:16px;margin-top:.8rem}.hide{display:none}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-bottom:1rem}.passos button{font-size:.7rem;padding:.6rem .2rem}.passos b{display:block;font-size:1rem}.passos .feito{background:#00a896;color:#fff}.nav2{display:flex;justify-content:space-between;margin-bottom:.8rem}.chips{display:flex;flex-wrap:wrap;gap:.4rem}.chips label{margin:0;background:var(--in);padding:.5rem .8rem;border-radius:99px}
+#filtro{margin-top:.5rem}#ficha{display:none;white-space:pre-wrap;padding:1rem}@media print{body{background:#fff;color:#000}header,main,nav{display:none!important}#ficha{display:block}}
+
+:root{--a:#0b6e75;--b:#12948f;--bg:#f3f8f8;--in:#edf4f4;font-size:17px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08171a;--card:#102427;--in:#18333731}}
+header{display:flex;align-items:center;gap:.9rem;padding:1.3rem 1.2rem 3rem;background:linear-gradient(135deg,#08474f,#0b6e75 60%,#12948f);border-radius:0 0 28px 28px}
+header h1{font-size:1.35rem;margin:0}header p{opacity:.85;font-size:.9rem}
+.logo{width:52px;height:52px;flex:none;border-radius:16px;background:#fff;color:#0b6e75;display:grid;place-items:center;font-size:2rem;font-weight:800}
+.acao{display:flex;width:100%;align-items:center;gap:1rem;text-align:left;background:var(--card);padding:1.1rem;margin-bottom:.8rem;border-radius:22px;box-shadow:0 10px 28px #08474f1f;font-size:1.05rem}
+.acao i{font-style:normal;font-size:1.7rem;width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:18px;background:var(--in)}
+.acao small{display:block;font-weight:400}.acao.pri{background:linear-gradient(135deg,#0b6e75,#12948f)}.acao.pri small{color:#fff}
+h2{font-size:1rem;margin:1.2rem 0 .6rem}
+</style>
 </head>
 <body>
+<header><div class="logo">✚</div><div><h1>Regular Saúde</h1><p>Glória · Cuidado para todos</p></div></header>
+<main>
+<nav><button data-t="cid" class="on">🏠 Início</button><button data-t="novo">📝 Atendimento</button><button data-t="pai">📊 Painel</button></nav>
 
-<header>
-  <div>
-    <h1>🏥 Regular Saúde — Glória</h1>
-    <p>Fluxo Integrado de Acolhimento, Regulação Clínica e Telemedicina</p>
-  </div>
-  <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
-    <button class="btn btn-accent" onclick="openNewPatient()">+ Novo Atendimento</button>
-    <button class="btn btn-outline" onclick="exportJSON()">Exportar JSON</button>
-    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">Importar JSON</button>
-    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
-  </div>
-</header>
+<section id="cid">
+<button type="button" class="acao pri" id="pedir"><i>🩺</i><span>Pedir atendimento<small>É rápido. Escreva do seu jeito.</small></span></button>
+<button type="button" class="acao" id="levar"><i>📋</i><span>O que levar na consulta<small>Veja antes de sair de casa</small></span></button>
+<h2>Emergência · toque para ligar</h2>
+<div class="row"><a class="btn" href="tel:192"><b>🚑</b>SAMU 192</a><a class="btn" href="tel:193"><b>🚒</b>193</a><a class="btn" href="tel:188"><b>💛</b>CVV 188</a><a class="btn" href="tel:136"><b>ℹ️</b>136</a></div>
+<form id="pre" class="box hide">
+<h3>Conte pra gente</h3><p><small>Não tem certeza de como escrever? Tudo bem, escreva como você fala ou peça ajuda a alguém de confiança.</small></p>
+<label>Nome completo<input name="nome" required></label>
+<label>Cartão SUS (se tiver em mãos)<input name="cns"></label>
+<label>Nascimento<input type="date" name="nascimento" required></label>
+<label>Telefone<input type="tel" name="telefone" required></label>
+<label>Povoado, bairro ou UBS<input name="ubs" required></label>
+<label>O que está sentindo e desde quando?<textarea name="sintomas" required></textarea></label>
+<label>Marque se estiver acontecendo agora:</label><div id="sinais"></div>
+<div id="aviso" class="alerta hide">⚠️ Não espere resposta por aqui. Ligue 192 ou vá agora à urgência. Se pensa em se machucar, fique perto de alguém de confiança e ligue 188 (CVV).</div>
+<label><input type="checkbox" required>Autorizo enviar estes dados à equipe</label>
+<div class="row"><button class="zap">Enviar pré-atendimento</button></div>
+<p id="ok" role="status"></p>
+</form>
+<div class="box hide" id="docs"><b>Leve na consulta:</b> Cartão SUS, documento com foto, comprovante de residência, exames e remédios em uso.</div>
+</section>
 
-<div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" id="tabDash" onclick="switchTab('dash')">📊 Painel de Regulação</button>
-    <button class="tab-btn" id="tabForm" onclick="switchTab('form')">📝 Fluxo de 6 Etapas</button>
-  </div>
+<section id="pai" class="hide"><div id="stats" class="stats"></div><input id="busca" placeholder="Buscar nome, SUS ou localidade"><select id="filtro"><option value="">Em aberto</option><option value="1">Todos</option></select><div class="row" style="margin-top:.8rem"><button id="colar">📥 WhatsApp</button><button id="csv">CSV</button><button id="bkp">Backup</button><button id="rest">Restaurar</button></div><input type="file" id="arq" accept=".json" class="hide"><div id="lista" style="margin-top:.8rem"></div></section>
 
-  <!-- PAINEL -->
-  <section id="viewDash">
-    <div class="stats" id="statsContainer"></div>
-    <div class="toolbar">
-      <input type="text" id="searchInput" placeholder="Buscar por nome, Cartão SUS ou queixa..." oninput="renderList()" />
-      <select id="filterStatus" onchange="renderList()">
-        <option value="">Todos os Status</option>
-        <option value="Triagem">Triagem</option>
-        <option value="Clínico Geral">Clínico Geral</option>
-        <option value="Aguardando Especialidade">Aguardando Especialidade</option>
-        <option value="Telemedicina">Telemedicina</option>
-        <option value="Concluído">Concluído</option>
-      </select>
-      <select id="filterPrio" onchange="renderList()">
-        <option value="">Todas as Prioridades</option>
-        <option value="Alta">Prioridade Alta</option>
-        <option value="Média">Prioridade Média</option>
-        <option value="Baixa">Prioridade Baixa</option>
-      </select>
-    </div>
-    <div class="grid-list" id="patientsList"></div>
-  </section>
-
-  <!-- WIZARD 6 ETAPAS -->
-  <section id="viewForm" class="hidden">
-    <div class="wizard-box">
-      <div class="steps-bar" id="stepsBar">
-        <div class="step-pill active" onclick="goStep(1)">1. Paciente</div>
-        <div class="step-pill" onclick="goStep(2)">2. Anamnese</div>
-        <div class="step-pill" onclick="goStep(3)">3. Clínico Geral</div>
-        <div class="step-pill" onclick="goStep(4)">4. Histórico</div>
-        <div class="step-pill" onclick="goStep(5)">5. Especialidade</div>
-        <div class="step-pill" onclick="goStep(6)">6. Recomendações</div>
-      </div>
-
-      <form id="patientForm" onsubmit="savePatient(event)">
-        <input type="hidden" id="editId" />
-
-        <!-- Etapa 1 -->
-        <div class="step-panel" id="step1">
-          <h3>1. Informações do Paciente</h3>
-          <div class="form-grid" style="margin-top:.8rem;">
-            <div class="field"><label>Nome Completo *</label><input type="text" id="nome" required /></div>
-            <div class="field"><label>Cartão SUS (CNS)</label><input type="text" id="cns" placeholder="000 0000 0000 0000" /></div>
-            <div class="field"><label>Data de Nascimento</label><input type="date" id="nascimento" onchange="calcIdade()" /></div>
-            <div class="field"><label>Idade</label><input type="text" id="idade" readonly placeholder="Automático" /></div>
-            <div class="field"><label>Telefone / WhatsApp</label><input type="text" id="telefone" placeholder="(75) 99999-9999" /></div>
-            <div class="field"><label>Unidade de Saúde (UBS) / Bairro</label><input type="text" id="ubs" placeholder="Ex: UBS Centro - Glória" /></div>
-          </div>
-        </div>
-
-        <!-- Etapa 2 -->
-        <div class="step-panel hidden" id="step2">
-          <h3>2. Anamnese, Sintomas e Sentimentos</h3>
-          <div class="field" style="margin-top:.8rem;">
-            <label>Queixa Principal e Sintomas</label>
-            <textarea id="sintomas" placeholder="Descreva os sintomas, início e duração..."></textarea>
-          </div>
-          <div class="field">
-            <label>Sentimentos do Paciente (selecione ou descreva)</label>
-            <div class="chips" id="sentimentosChips">
-              <span class="chip" onclick="toggleChip(this)">Ansioso(a)</span>
-              <span class="chip" onclick="toggleChip(this)">Com medo</span>
-              <span class="chip" onclick="toggleChip(this)">Angustiado(a)</span>
-              <span class="chip" onclick="toggleChip(this)">Com dor intensa</span>
-              <span class="chip" onclick="toggleChip(this)">Triste / Desanimado(a)</span>
-              <span class="chip" onclick="toggleChip(this)">Calmo(a)</span>
-            </div>
-            <input type="text" id="sentimentosTexto" style="margin-top:.5rem;" placeholder="Observações emocionais adicionais..." />
-          </div>
-          <div class="form-grid">
-            <div class="field">
-              <label>Prioridade / Classificação de Risco</label>
-              <select id="prioridade">
-                <option value="Baixa">Baixa (Verde)</option>
-                <option value="Média" selected>Média (Amarelo)</option>
-                <option value="Alta">Alta (Vermelho)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Etapa 3 -->
-        <div class="step-panel hidden" id="step3">
-          <h3>3. Avaliação do Clínico Geral</h3>
-          <div class="form-grid" style="margin-top:.8rem;">
-            <div class="field"><label>Pressão Arterial / Sinais Vitais</label><input type="text" id="sinaisVitais" placeholder="Ex: PA 120/80, Temp 36.7°C" /></div>
-            <div class="field"><label>Profissional / Clínico Responsável</label><input type="text" id="clinicoNome" placeholder="Dr(a)..." /></div>
-          </div>
-          <div class="field">
-            <label>Avaliação Clínica / Hipótese Diagnóstica</label>
-            <textarea id="avaliacaoClinica" placeholder="Conduta inicial na atenção básica e exames solicitados..."></textarea>
-          </div>
-        </div>
-
-        <!-- Etapa 4 -->
-        <div class="step-panel hidden" id="step4">
-          <h3>4. Histórico Clínico do Paciente</h3>
-          <div class="field" style="margin-top:.8rem;">
-            <label>Doenças Pré-existentes / Comorbidades</label>
-            <textarea id="comorbidades" placeholder="Ex: Hipertensão, Diabetes, Asma..."></textarea>
-          </div>
-          <div class="form-grid">
-            <div class="field"><label>Medicações de Uso Contínuo</label><textarea id="medicacoes" placeholder="Liste os medicamentos..."></textarea></div>
-            <div class="field"><label>Alergias e Cirurgias Anteriores</label><textarea id="alergias" placeholder="Ex: Alergia a Dipirona..."></textarea></div>
-          </div>
-        </div>
-
-        <!-- Etapa 5 -->
-        <div class="step-panel hidden" id="step5">
-          <h3>5. Especialidade (Telemedicina ou Presencial)</h3>
-          <div class="form-grid" style="margin-top:.8rem;">
-            <div class="field">
-              <label>Especialidade Indicada</label>
-              <input type="text" id="especialidade" placeholder="Ex: Cardiologia, Psicologia, Ortopedia..." />
-            </div>
-            <div class="field">
-              <label>Modalidade</label>
-              <select id="modalidade">
-                <option value="Telemedicina">Telemedicina</option>
-                <option value="Presencial">Presencial</option>
-                <option value="Acompanhamento na UBS">Acompanhamento na UBS</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Status na Regulação</label>
-              <select id="status">
-                <option value="Triagem">Triagem</option>
-                <option value="Clínico Geral">Clínico Geral</option>
-                <option value="Aguardando Especialidade">Aguardando Especialidade</option>
-                <option value="Telemedicina">Telemedicina</option>
-                <option value="Concluído">Concluído</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Etapa 6 -->
-        <div class="step-panel hidden" id="step6">
-          <h3>6. Recomendações do Posto de Saúde Local ou Municipal</h3>
-          <div class="field" style="margin-top:.8rem;">
-            <label>Orientações, Prazos e Sinais de Alerta</label>
-            <textarea id="recomendacoes" placeholder="Instruções finais para o paciente, data de retorno, local do exame ou consulta..."></textarea>
-          </div>
-        </div>
-
-        <div class="wizard-footer">
-          <button type="button" class="btn btn-outline" id="btnPrev" onclick="prevStep()">← Anterior</button>
-          <div style="display:flex; gap:.5rem;">
-            <button type="button" class="btn btn-primary" id="btnNext" onclick="nextStep()">Próxima Etapa →</button>
-            <button type="submit" class="btn btn-accent" id="btnSave">💾 Salvar Atendimento</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </section>
-</div>
-
-<!-- MODAL FICHA IMPRIMÍVEL -->
-<div id="printModal" class="modal-bg hidden">
-  <div class="modal">
-    <div id="printContent"></div>
-    <div class="no-print" style="display:flex; justify-content:flex-end; gap:.5rem; margin-top:1rem;">
-      <button class="btn btn-outline" onclick="closeModal()">Fechar</button>
-      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Ficha</button>
-    </div>
-  </div>
-</div>
-
+<section id="novo" class="hide"><form id="at"></form></section>
+</main>
+<div id="ficha"></div>
 <script>
-  const STORAGE_KEY = 'regular_saude_gloria_v1';
-  let currentStep = 1;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PR=['Baixa','Média','Alta'],ST=['Triagem','Clínico Geral','Aguardando Especialidade','Telemedicina','Concluído'];
+const WHATS='5575991375632'; // Secretaria de Saúde de Glória (confirmar)
+const KEY='regular_saude_gloria_v1';
+let lista=[];try{lista=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const gravar=()=>{try{localStorage.setItem(KEY,JSON.stringify(lista))}catch{alert('Não foi possível salvar neste aparelho.')}painel()};
+const zap=(n,t)=>window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
+const br=d=>d?d.split('-').reverse().join('/'):'';
+const aba=t=>{['cid','pai','novo'].forEach(i=>$('#'+i).classList.toggle('hide',i!==t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0)};
 
-  const sampleData = [
-    {
-      id: '1', nome: 'Maria das Dores Silva', cns: '700 1234 5678 9012', nascimento: '1968-05-14', idade: '58 anos',
-      telefone: '(75) 99911-2233', ubs: 'UBS Centro - Glória',
-      sintomas: 'Dores no joelho direito ao caminhar há 3 semanas.', sentimentos: ['Com dor intensa', 'Ansioso(a)'], sentimentosTexto: 'Preocupada em não conseguir trabalhar.',
-      prioridade: 'Média', sinaisVitais: 'PA 130/80, FC 78 bpm', clinicoNome: 'Dr. Carlos Mendes',
-      avaliacaoClinica: 'Suspeita de osteoartrite. Solicitado Raio-X.', comorbidades: 'Hipertensão leve',
-      medicacoes: 'Losartana 50mg', alergias: 'Nenhuma conhecida', especialidade: 'Ortopedia',
-      modalidade: 'Presencial', status: 'Aguardando Especialidade',
-      recomendacoes: 'Repouso relativo, fazer Raio-X no hospital municipal e aguardar confirmação de data.'
-    },
-    {
-      id: '2', nome: 'João Pedro Oliveira', cns: '700 9876 5432 1098', nascimento: '1992-09-22', idade: '34 anos',
-      telefone: '(75) 98844-5566', ubs: 'UBS Quixaba',
-      sintomas: 'Insônia persistente e palpitações leves há 1 mês.', sentimentos: ['Ansioso(a)', 'Angustiado(a)'], sentimentosTexto: 'Estresse no trabalho.',
-      prioridade: 'Baixa', sinaisVitais: 'PA 120/75, FC 86 bpm', clinicoNome: 'Dra. Ana Souza',
-      avaliacaoClinica: 'Quadro compatível com ansiedade generalizada.', comorbidades: 'Nenhuma',
-      medicacoes: 'Nenhuma', alergias: 'Nenhuma', especialidade: 'Psicologia / Saúde Mental',
-      modalidade: 'Telemedicina', status: 'Telemedicina',
-      recomendacoes: 'Higiene do sono, evitar cafeína à noite e aguardar link da teleconsulta.'
-    }
-  ];
+$('#sinais').innerHTML=['Dor no peito','Falta de ar','Desmaio ou confusão','Sangramento forte','Fraqueza de um lado ou fala enrolada','Febre em bebê com menos de 3 meses','Gestante com dor, sangramento ou perda de líquido','Pensamentos de se machucar'].map(s=>`<label><input type="checkbox" name="alerta" value="${s}">${s}</label>`).join('');
+const temAlerta=()=>!!$('[name=alerta]:checked');
+$('#sinais').onchange=()=>$('#aviso').classList.toggle('hide',!temAlerta());
+$('#pre').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),a=d.getAll('alerta'),p=Object.fromEntries(d);delete p.alerta;
+Object.assign(p,{id:String(Date.now()),status:'Triagem',prioridade:a.length?'Alta':'Média'});if(a.length)p.sintomas+=' | ALERTA: '+a.join(', ');
+zap(WHATS,`*Pré-atendimento*\nNome: ${p.nome}\nLocalidade: ${p.ubs}\nRelato: ${p.sintomas}\n\nRS1.${btoa(unescape(encodeURIComponent(JSON.stringify(p))))}`);
+$('#ok').textContent='Toque em enviar no WhatsApp para concluir.'};
 
-  function getPatients() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleData));
-      return sampleData;
-    }
-    return JSON.parse(raw);
-  }
+const T=['Paciente','Anamnese','Clínico Geral','Histórico','Especialidade','Recomendações'];
+const H=['Informações do Paciente','Anamnese, Sintomas e Sentimentos','Avaliação do Clínico Geral','Histórico Clínico do Paciente','Especialidade (Telemedicina ou Presencial)','Recomendações do Posto Local ou Municipal'];
+const F=[[['nome','Nome Completo *'],['cns','Cartão SUS (CNS)'],['nascimento','Data de Nascimento','date'],['idade','Idade'],['telefone','Telefone / WhatsApp','tel'],['ubs','UBS / Bairro']],
+[['sintomas','Queixa Principal e Sintomas','area'],['sentimentos','Sentimentos do Paciente','chips'],['sentimentosTexto','Observações emocionais'],['prioridade','Classificação de Risco',PR]],
+[['sinaisVitais','Pressão Arterial / Sinais Vitais'],['clinicoNome','Profissional Responsável'],['avaliacaoClinica','Avaliação Clínica / Hipótese Diagnóstica','area']],
+[['comorbidades','Doenças Pré-existentes / Comorbidades','area'],['medicacoes','Medicações de Uso Contínuo','area'],['alergias','Alergias e Cirurgias Anteriores','area']],
+[['especialidade','Especialidade Indicada'],['modalidade','Modalidade',['Telemedicina','Presencial','Acompanhamento na UBS']],['status','Status na Regulação',ST]],
+[['recomendacoes','Orientações, Prazos e Sinais de Alerta','area'],['retorno','Data de retorno','date']]];
+const campo=([k,n,t])=>t==='chips'?`<label>${n}</label><div class="chips">${['Ansioso(a)','Com medo','Angustiado(a)','Com dor intensa','Triste / Desanimado(a)','Calmo(a)'].map(s=>`<label><input type="checkbox" name="sent" value="${s}">${s}</label>`).join('')}</div>`:`<label>${n}${Array.isArray(t)?`<select name="${k}">${t.map(o=>`<option>${o}</option>`).join('')}</select>`:t==='area'?`<textarea name="${k}"></textarea>`:`<input name="${k}" type="${t||'text'}" ${k==='idade'?'readonly':''}>`}</label>`;
+$('#at').innerHTML='<input type="hidden" name="id"><div class="passos">'+T.map((t,i)=>`<button type="button" data-p="${i}"><b>${i+1}</b>${t}</button>`).join('')+'</div>'+F.map((f,i)=>`<div class="box etapa"><h3>${i+1}. ${H[i]}</h3>${f.map(campo).join('')}</div>`).join('')+'<div class="nav2"><button type="button" id="ant">← Anterior</button><button type="button" id="prox" class="pri">Próxima Etapa →</button></div><button class="pri" style="width:100%">💾 Salvar Atendimento</button>';
+let atual=0;
+function ir(i){atual=i;document.querySelectorAll('.etapa').forEach((d,j)=>d.classList.toggle('hide',j!==i));document.querySelectorAll('[data-p]').forEach((b,j)=>b.className=j===i?'on':j<i?'feito':'');$('#ant').style.visibility=i?'visible':'hidden';$('#prox').style.visibility=i<5?'visible':'hidden'}
+$('#at').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)ir(+b.dataset.p);if(b.id==='ant')ir(atual-1);if(b.id==='prox')ir(atual+1)};
+$('#at').oninput=e=>{if(e.target.name==='nascimento'){const a=Math.floor((Date.now()-new Date(e.target.value))/31557600000);$('#at').elements.idade.value=a>=0?a+' anos':''}};
+function abrir(p={prioridade:'Média'}){const f=$('#at');f.reset();f.elements.id.value='';for(const k in p)if(f.elements[k]&&k!=='sent')f.elements[k].value=p[k];f.querySelectorAll('[name=sent]').forEach(c=>c.checked=(p.sentimentos||[]).includes(c.value));ir(0);aba('novo')}
+$('#at').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),n=Object.fromEntries(d);n.sentimentos=d.getAll('sent');delete n.sent;if(!n.nome.trim()){ir(0);e.target.elements.nome.focus();return}
+const i=lista.findIndex(p=>p.id===n.id);if(i>=0)lista[i]=n;else lista.push({...n,id:String(Date.now())});gravar();aba('pai')};
 
-  function savePatients(list) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    renderStats();
-    renderList();
-  }
-
-  function switchTab(tab) {
-    document.getElementById('viewDash').classList.toggle('hidden', tab !== 'dash');
-    document.getElementById('viewForm').classList.toggle('hidden', tab !== 'form');
-    document.getElementById('tabDash').classList.toggle('active', tab === 'dash');
-    document.getElementById('tabForm').classList.toggle('active', tab === 'form');
-  }
-
-  function goStep(step) {
-    currentStep = step;
-    for (let i = 1; i <= 6; i++) {
-      document.getElementById('step' + i).classList.toggle('hidden', i !== step);
-      const pill = document.getElementById('stepsBar').children[i - 1];
-      pill.classList.toggle('active', i === step);
-      pill.classList.toggle('done', i < step);
-    }
-    document.getElementById('btnPrev').style.visibility = step === 1 ? 'hidden' : 'visible';
-    document.getElementById('btnNext').style.display = step === 6 ? 'none' : 'inline-block';
-  }
-  function nextStep() { if (currentStep < 6) goStep(currentStep + 1); }
-  function prevStep() { if (currentStep > 1) goStep(currentStep - 1); }
-
-  function toggleChip(el) { el.classList.toggle('selected'); }
-
-  function calcIdade() {
-    const dob = document.getElementById('nascimento').value;
-    if (!dob) return document.getElementById('idade').value = '';
-    const diff = Date.now() - new Date(dob).getTime();
-    const age = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
-    document.getElementById('idade').value = age >= 0 ? `${age} anos` : '';
-  }
-
-  function openNewPatient() {
-    document.getElementById('patientForm').reset();
-    document.getElementById('editId').value = '';
-    document.querySelectorAll('#sentimentosChips .chip').forEach(c => c.classList.remove('selected'));
-    goStep(1);
-    switchTab('form');
-  }
-
-  function savePatient(e) {
-    e.preventDefault();
-    const list = getPatients();
-    const id = document.getElementById('editId').value || String(Date.now());
-    const sentimentos = Array.from(document.querySelectorAll('#sentimentosChips .chip.selected')).map(c => c.textContent);
-
-    const record = {
-      id,
-      nome: document.getElementById('nome').value.trim(),
-      cns: document.getElementById('cns').value.trim(),
-      nascimento: document.getElementById('nascimento').value,
-      idade: document.getElementById('idade').value,
-      telefone: document.getElementById('telefone').value.trim(),
-      ubs: document.getElementById('ubs').value.trim(),
-      sintomas: document.getElementById('sintomas').value.trim(),
-      sentimentos,
-      sentimentosTexto: document.getElementById('sentimentosTexto').value.trim(),
-      prioridade: document.getElementById('prioridade').value,
-      sinaisVitais: document.getElementById('sinaisVitais').value.trim(),
-      clinicoNome: document.getElementById('clinicoNome').value.trim(),
-      avaliacaoClinica: document.getElementById('avaliacaoClinica').value.trim(),
-      comorbidades: document.getElementById('comorbidades').value.trim(),
-      medicacoes: document.getElementById('medicacoes').value.trim(),
-      alergias: document.getElementById('alergias').value.trim(),
-      especialidade: document.getElementById('especialidade').value.trim(),
-      modalidade: document.getElementById('modalidade').value,
-      status: document.getElementById('status').value,
-      recomendacoes: document.getElementById('recomendacoes').value.trim()
-    };
-
-    const idx = list.findIndex(p => p.id === id);
-    if (idx >= 0) list[idx] = record;
-    else list.unshift(record);
-
-    savePatients(list);
-    switchTab('dash');
-  }
-
-  function editPatient(id) {
-    const p = getPatients().find(x => x.id === id);
-    if (!p) return;
-    document.getElementById('editId').value = p.id;
-    ['nome','cns','nascimento','idade','telefone','ubs','sintomas','sentimentosTexto','prioridade','sinaisVitais','clinicoNome','avaliacaoClinica','comorbidades','medicacoes','alergias','especialidade','modalidade','status','recomendacoes']
-      .forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = p[k] || ''; });
-    document.querySelectorAll('#sentimentosChips .chip').forEach(c => {
-      c.classList.toggle('selected', (p.sentimentos || []).includes(c.textContent));
-    });
-    goStep(1);
-    switchTab('form');
-  }
-
-  function updateStatus(id, newStatus) {
-    const list = getPatients();
-    const p = list.find(x => x.id === id);
-    if (p) { p.status = newStatus; savePatients(list); }
-  }
-
-  function deletePatient(id) {
-    if (!confirm('Deseja realmente excluir este registro?')) return;
-    savePatients(getPatients().filter(x => x.id !== id));
-  }
-
-  function viewSummary(id) {
-    const p = getPatients().find(x => x.id === id);
-    if (!p) return;
-    document.getElementById('printContent').innerHTML = `
-      <h2 style="color:#0f4c81; margin-bottom:.5rem;">Ficha de Regulação — Regular Saúde Glória</h2>
-      <p style="font-size:.85rem; color:#64748b; margin-bottom:1rem;">Prioridade: <strong>${p.prioridade}</strong> | Status: <strong>${p.status}</strong></p>
-      <div class="summary-section"><h4>1. Informações do Paciente</h4><p><strong>Nome:</strong> ${p.nome} (${p.idade || '-'})<br><strong>CNS:</strong> ${p.cns || '-'} | <strong>Tel:</strong> ${p.telefone || '-'}<br><strong>UBS:</strong> ${p.ubs || '-'}</p></div>
-      <div class="summary-section"><h4>2. Anamnese, Sintomas e Sentimentos</h4><p><strong>Sintomas:</strong> ${p.sintomas || '-'}<br><strong>Sentimentos:</strong> ${(p.sentimentos || []).join(', ')} ${p.sentimentosTexto ? '— ' + p.sentimentosTexto : ''}</p></div>
-      <div class="summary-section"><h4>3. Clínico Geral</h4><p><strong>Sinais Vitais:</strong> ${p.sinaisVitais || '-'} | <strong>Profissional:</strong> ${p.clinicoNome || '-'}<br><strong>Avaliação:</strong> ${p.avaliacaoClinica || '-'}</p></div>
-      <div class="summary-section"><h4>4. Histórico Clínico</h4><p><strong>Comorbidades:</strong> ${p.comorbidades || '-'}<br><strong>Medicações:</strong> ${p.medicacoes || '-'}<br><strong>Alergias/Cirurgias:</strong> ${p.alergias || '-'}</p></div>
-      <div class="summary-section"><h4>5. Especialidade</h4><p><strong>Especialidade:</strong> ${p.especialidade || '-'} (${p.modalidade})</p></div>
-      <div class="summary-section" style="border:none;"><h4>6. Recomendações do Posto Local / Municipal</h4><p>${p.recomendacoes || '-'}</p></div>
-    `;
-    document.getElementById('printModal').classList.remove('hidden');
-  }
-
-  function closeModal() { document.getElementById('printModal').classList.add('hidden'); }
-
-  function renderStats() {
-    const list = getPatients();
-    const total = list.length;
-    const alta = list.filter(p => p.prioridade === 'Alta').length;
-    const tele = list.filter(p => p.modalidade === 'Telemedicina' || p.status === 'Telemedicina').length;
-    const fila = list.filter(p => p.status === 'Aguardando Especialidade').length;
-    const concl = list.filter(p => p.status === 'Concluído').length;
-    document.getElementById('statsContainer').innerHTML = `
-      <div class="stat-card"><span>Total de Pacientes</span><strong>${total}</strong></div>
-      <div class="stat-card"><span>Prioridade Alta</span><strong style="color:#dc2626">${alta}</strong></div>
-      <div class="stat-card"><span>Telemedicina</span><strong style="color:#00a896">${tele}</strong></div>
-      <div class="stat-card"><span>Fila Especialidade</span><strong style="color:#d97706">${fila}</strong></div>
-      <div class="stat-card"><span>Concluídos</span><strong style="color:#16a34a">${concl}</strong></div>
-    `;
-  }
-
-  function renderList() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    const st = document.getElementById('filterStatus').value;
-    const pr = document.getElementById('filterPrio').value;
-    const list = getPatients().filter(p => {
-      const matchQ = !q || p.nome.toLowerCase().includes(q) || (p.cns || '').toLowerCase().includes(q) || (p.sintomas || '').toLowerCase().includes(q);
-      const matchSt = !st || p.status === st;
-      const matchPr = !pr || p.prioridade === pr;
-      return matchQ && matchSt && matchPr;
-    });
-
-    const el = document.getElementById('patientsList');
-    if (!list.length) {
-      el.innerHTML = `<div class="patient-card" style="justify-content:center; color:#64748b;">Nenhum paciente encontrado com os filtros atuais.</div>`;
-      return;
-    }
-
-    el.innerHTML = list.map(p => {
-      const cls = p.prioridade === 'Alta' ? 'prio-alta' : (p.prioridade === 'Média' ? 'prio-media' : 'prio-baixa');
-      return `
-        <div class="patient-card">
-          <div class="patient-info">
-            <h3>${p.nome} <span class="badge ${cls}">${p.prioridade}</span></h3>
-            <div class="patient-meta">
-              <span>📍 ${p.ubs || 'Sem UBS'}</span>
-              <span>🩺 ${p.especialidade || 'A definir'} (${p.modalidade})</span>
-              <span>🆔 ${p.cns || 'Sem CNS'}</span>
-            </div>
-          </div>
-          <div class="card-actions">
-            <select onchange="updateStatus('${p.id}', this.value)" style="padding:.4rem; border-radius:6px; border:1px solid #e2e8f0;">
-              ${['Triagem','Clínico Geral','Aguardando Especialidade','Telemedicina','Concluído'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-            </select>
-            <button class="btn btn-outline" onclick="viewSummary('${p.id}')">🖨️ Ficha</button>
-            <button class="btn btn-primary" onclick="editPatient('${p.id}')">Editar</button>
-            <button class="btn btn-danger" onclick="deletePatient('${p.id}')">Excluir</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function exportJSON() {
-    const blob = new Blob([JSON.stringify(getPatients(), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `regular-saude-gloria-backup.json`;
-    a.click();
-  }
-
-  function importJSON(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (Array.isArray(data)) { savePatients(data); alert('Backup importado com sucesso!'); }
-      } catch { alert('Arquivo JSON inválido.'); }
-    };
-    reader.readAsText(file);
-  }
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
-
-  goStep(1);
-  renderStats();
-  renderList();
+function painel(){const q=$('#busca').value.toLowerCase(),ab=lista.filter(p=>p.status!=='Concluído');
+$('#stats').innerHTML=`<div class="box"><b>${ab.length}</b>em aberto</div><div class="box"><b>${ab.filter(p=>p.prioridade==='Alta').length}</b>alta prioridade</div>`;
+$('#lista').innerHTML=($('#filtro').value?lista:ab).filter(p=>[p.nome,p.cns,p.ubs,p.sintomas].join(' ').toLowerCase().includes(q)).sort((a,b)=>PR.indexOf(b.prioridade)-PR.indexOf(a.prioridade)).map(p=>{const pr=PR.includes(p.prioridade)?p.prioridade:'Média';return`<div class="box ${pr}" data-id="${esc(p.id)}"><span class="tag">${pr}</span><b>${esc(p.nome)}</b><br><small>${esc(p.ubs)} · ${esc(p.status)}</small><p>${esc(p.sintomas)}</p><div class="row"><button class="pri" data-a="ed">Atender</button><button data-a="zp">Avisar</button><button data-a="fi">Imprimir</button><button data-a="ex">Excluir</button></div></div>`}).join('')||'<div class="box">Fila vazia.</div>'}
+$('#lista').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const id=e.target.closest('[data-id]').dataset.id,p=lista.find(x=>x.id===id);
+if(a==='ed')abrir(p);
+if(a==='ex'&&confirm('Excluir o registro de '+p.nome+'?')){lista=lista.filter(x=>x!==p);gravar()}
+if(a==='zp'){let n=(p.telefone||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;zap(n,`Olá, ${p.nome}! Aqui é da Saúde de Glória. Situação: ${p.status}. ${p.retorno?'Data: '+br(p.retorno)+'. ':''}${p.recomendacoes||''}`)}
+if(a==='fi'){$('#ficha').textContent='REGULAR SAÚDE — GLÓRIA\n\n'+F.flat().map(([k,n,t])=>n+': '+((t==='date'?br(p[k]):[].concat(p[k]||[]).join(', '))||'-')).join('\n');print()}};
+$('#busca').oninput=$('#filtro').onchange=painel;
+$('#colar').onclick=()=>{const m=(prompt('Cole a mensagem recebida:')||'').match(/RS1\.([A-Za-z0-9+/=]+)/);try{const p=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(lista.some(x=>x.id===p.id))return alert('Já importado.');lista.push(p);gravar()}catch{alert('Mensagem inválida.')}};
+const baixar=(n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()};
+$('#bkp').onclick=()=>baixar('regular-saude-backup.json',JSON.stringify(lista));
+$('#csv').onclick=()=>{const c=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};baixar('atendimentos.csv','\ufeff'+[F.flat().map(f=>c(f[1])),...lista.map(p=>F.flat().map(([k])=>c(p[k])))].map(r=>r.join(';')).join('\n'))};
+$('#rest').onclick=()=>$('#arq').click();
+$('#arq').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;if(confirm('Substituir os dados atuais pelo backup?')){lista=d;gravar()}}catch{alert('Arquivo inválido.')}e.target.value=''};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>b.dataset.t==='novo'?abrir():aba(b.dataset.t));
+$('#pedir').onclick=()=>$('#pre').classList.toggle('hide');$('#levar').onclick=()=>$('#docs').classList.toggle('hide');
+painel();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
-
-
